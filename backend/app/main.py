@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Twiggy Commerce API", version="0.1.0")
+from app.api import auth, users
+
+app = FastAPI(title="Twiggy Commerce API", version="0.2.0")
+app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.get("/health", tags=["meta"])

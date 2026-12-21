@@ -1,15 +1,30 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET = "dev-only-change-me-use-32-plus-chars"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    app_env: str = "development"  # set to "production" on the server
     database_url: str = "postgresql+asyncpg://twiggy:twiggy@localhost:5433/twiggy"
-    jwt_secret: str = "dev-only-change-me"
+    jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 60 * 24
     eval_token_enabled: bool = True  # exposes POST /api/eval/token for organiser tests
+    eval_token_expire_minutes: int = 60 * 24 * 7
+    data_dir: str = ""  # folder holding restaurants.json / dishes.json (default: <repo>/data)
     google_api_key: str = ""
     groq_api_key: str = ""
 
+    def resolved_data_dir(self) -> Path:
+        if self.data_dir:
+            return Path(self.data_dir)
+        return Path(__file__).resolve().parents[3] / "data"
+
 
 settings = Settings()
+
+if settings.app_env == "production" and settings.jwt_secret == DEV_JWT_SECRET:
+    raise RuntimeError("JWT_SECRET must be set to a strong random value in production")

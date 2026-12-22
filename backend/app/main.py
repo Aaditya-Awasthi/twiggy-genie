@@ -1,10 +1,40 @@
-from fastapi import FastAPI
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 
-from app.api import auth, users
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-app = FastAPI(title="Twiggy Commerce API", version="0.2.0")
+from app.api import auth, cart, orders, restaurants, users
+from app.core.config import settings
+from app.core.errors import DomainError
+from app.db.session import SessionLocal
+from app.services.simulator import run_simulator
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    simulator = None
+    if settings.simulator_enabled:
+        simulator = asyncio.create_task(run_simulator(SessionLocal))
+    yield
+    if simulator is not None:
+        simulator.cancel()
+        with suppress(asyncio.CancelledError):
+            await simulator
+
+
+app = FastAPI(title="Twiggy Commerce API", version="0.3.0", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(restaurants.router)
+app.include_router(cart.router)
+app.include_router(orders.router)
+
+
+@app.exception_handler(DomainError)
+async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code, content=exc.as_dict())
 
 
 @app.get("/health", tags=["meta"])

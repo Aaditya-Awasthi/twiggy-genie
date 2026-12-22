@@ -9,11 +9,14 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_env: str = "development"  # set to "production" on the server
-    database_url: str = "postgresql+asyncpg://twiggy:twiggy@localhost:5433/twiggy"
+    database_url: str = "postgresql+asyncpg://twiggy:twiggy@127.0.0.1:5433/twiggy"
     jwt_secret: str = DEV_JWT_SECRET
     jwt_expire_minutes: int = 60 * 24
     eval_token_enabled: bool = True  # exposes POST /api/eval/token for organiser tests
     eval_token_expire_minutes: int = 60 * 24 * 7
+    sim_time_scale: float = 30.0  # simulated minutes run this many times faster than real time
+    simulator_enabled: bool = True  # background loop that persists order status changes
+    confirmation_ttl_seconds: int = 600  # how long a preview_order confirmation id stays valid
     data_dir: str = ""  # folder holding restaurants.json / dishes.json (default: <repo>/data)
     google_api_key: str = ""
     groq_api_key: str = ""

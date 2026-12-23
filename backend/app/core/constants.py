@@ -2,6 +2,9 @@
 
 from collections.abc import Iterable
 
+# Orders above this total need a second, explicit confirmation of the exact amount.
+HIGH_VALUE_THRESHOLD = 2000
+
 DIETS = ("veg", "jain", "eggetarian", "nonveg")
 
 DIET_ALIASES = {

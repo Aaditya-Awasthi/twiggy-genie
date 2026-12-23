@@ -18,12 +18,21 @@ class OrderPreviewOut(BaseModel):
     total: int
     eta_minutes: int
     address: AddressBrief
+    budget: int  # the user's own budget from their profile
+    over_budget: bool
+    needs_total_reconfirmation: bool  # True above Rs 2000: place_order must repeat the total
+    warnings: list[str] = Field(default_factory=list)
 
 
 class PlaceOrderIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     confirmation_id: str = Field(min_length=1, max_length=64)
+    confirmed_total: int | None = Field(
+        None,
+        description="Required when the previewed total is above Rs 2000: the exact total the "
+        "user has just agreed to pay.",
+    )
 
 
 class OrderItemOut(BaseModel):

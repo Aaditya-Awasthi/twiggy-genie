@@ -18,7 +18,9 @@ async def preview_order(user: CurrentUser, session: SessionDep) -> OrderPreviewO
 @router.post("", response_model=OrderOut, status_code=status.HTTP_201_CREATED)
 async def place_order(body: PlaceOrderIn, user: CurrentUser, session: SessionDep) -> OrderOut:
     """Step 2: place the order. Fails without a live confirmation id from step 1."""
-    order = await order_service.place_order(session, user, body.confirmation_id)
+    order = await order_service.place_order(
+        session, user, body.confirmation_id, confirmed_total=body.confirmed_total
+    )
     return order_service.order_view(order, datetime.now(UTC))
 
 

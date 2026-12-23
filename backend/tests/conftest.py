@@ -6,9 +6,11 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
 import app.models  # noqa: F401  (registers tables on Base.metadata)
+from app.db import session as db_session
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import app
+from app.mcp_server.server import build_app, build_mcp
 from app.scripts.seed import seed
 
 TEST_DATABASE_URL = os.getenv(
@@ -65,3 +67,27 @@ async def make_user(client):
         return {"Authorization": f"Bearer {r.json()['token']}"}
 
     return _make
+
+
+class Harness:
+    """A fresh MCP server per test. Use `async with mcp_app:` inside the test body: the session
+    manager must start and stop in the same task, which a pytest fixture cannot guarantee."""
+
+    def __init__(self) -> None:
+        self.server = build_mcp()
+        self.app = build_app(self.server)
+        self._run = None
+
+    async def __aenter__(self):
+        self._run = self.server.session_manager.run()
+        await self._run.__aenter__()
+        return self.app
+
+    async def __aexit__(self, *exc):
+        return await self._run.__aexit__(*exc)
+
+
+@pytest_asyncio.fixture
+async def mcp_app(seeded, session_factory, monkeypatch):
+    monkeypatch.setattr(db_session, "SessionLocal", session_factory)
+    return Harness()

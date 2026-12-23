@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.constants import HIGH_VALUE_THRESHOLD
 from app.core.errors import DomainError, not_found
 from app.core.geo import haversine_km, travel_minutes
 from app.models.catalog import Restaurant
@@ -103,11 +104,25 @@ async def preview_order(
     now = now or _now()
     cart, restaurant, address = await _checked_cart(session, user)
     prep, travel = _eta(cart, restaurant, address)
+    total = _cart_total(cart)
+    warnings: list[str] = []
+    over_budget = total > user.default_budget
+    if over_budget:
+        warnings.append(
+            f"Total Rs {total} is above the user's budget of Rs {user.default_budget}. "
+            "Say so and ask whether to keep it, reduce it or cancel."
+        )
+    high_value = total > HIGH_VALUE_THRESHOLD
+    if high_value:
+        warnings.append(
+            f"Total Rs {total} is above Rs {HIGH_VALUE_THRESHOLD}. Ask the user again and pass "
+            "the exact total as confirmed_total to place_order."
+        )
     confirmation = OrderConfirmation(
         id=f"conf_{secrets.token_urlsafe(18)}",
         user_id=user.id,
         cart_hash=cart_fingerprint(cart, address),
-        total=_cart_total(cart),
+        total=total,
         expires_at=now + timedelta(seconds=settings.confirmation_ttl_seconds),
     )
     session.add(confirmation)
@@ -122,11 +137,19 @@ async def preview_order(
         total=confirmation.total,
         eta_minutes=lifecycle.total_sim_minutes(prep, travel),
         address=AddressBrief(line1=address.line1, city=address.city),
+        budget=user.default_budget,
+        over_budget=over_budget,
+        needs_total_reconfirmation=high_value,
+        warnings=warnings,
     )
 
 
 async def place_order(
-    session: AsyncSession, user: User, confirmation_id: str, now: datetime | None = None
+    session: AsyncSession,
+    user: User,
+    confirmation_id: str,
+    now: datetime | None = None,
+    confirmed_total: int | None = None,
 ) -> Order:
     now = now or _now()
     # Lock the row: two requests using the same id at the same time cannot both succeed.
@@ -153,6 +176,17 @@ async def place_order(
         raise DomainError(
             "cart_changed",
             "The cart changed after the preview. Call preview_order again and re-confirm.",
+        )
+
+    # Guardrail: a large order needs the user to agree to the exact amount a second time.
+    # The confirmation stays unused, so the same id works once the total has been confirmed.
+    if confirmation.total > HIGH_VALUE_THRESHOLD and confirmed_total != confirmation.total:
+        raise DomainError(
+            "high_value_reconfirmation_required",
+            f"This order totals Rs {confirmation.total}, above Rs {HIGH_VALUE_THRESHOLD}. "
+            "Ask the user again to confirm that exact amount, then call place_order with the "
+            "same confirmation_id and confirmed_total set to it.",
+            details={"total": confirmation.total, "threshold": HIGH_VALUE_THRESHOLD},
         )
 
     prep, travel = _eta(cart, restaurant, address)

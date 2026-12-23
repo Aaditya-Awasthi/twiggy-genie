@@ -196,16 +196,23 @@ def register(mcp: MCPServer) -> None:
         description=(
             "Step 2 of ordering. Requires the confirmation_id from preview_order, which is "
             "single-use and expires. Call only after the user has explicitly said yes to the "
-            "previewed order."
+            "previewed order. If the total is above Rs 2000 it is refused until you ask the "
+            "user again and pass the exact total as confirmed_total."
         ),
         annotations=WRITE,
     )
     async def place_order(
         ctx: Context,
         confirmation_id: Annotated[str, Field(min_length=1, max_length=64)],
+        confirmed_total: Annotated[
+            int | None,
+            Field(description="Only for totals above Rs 2000: the exact total the user agreed to"),
+        ] = None,
     ) -> OrderOut:
         async with user_session(ctx) as (session, user):
-            order = await order_service.place_order(session, user, confirmation_id)
+            order = await order_service.place_order(
+                session, user, confirmation_id, confirmed_total=confirmed_total
+            )
             return order_service.order_view(order, datetime.now(UTC))
 
     @mcp.tool(

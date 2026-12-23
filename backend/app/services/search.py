@@ -5,7 +5,7 @@ offered. The caller can only narrow the results further, never widen them.
 
 The dataset is small (about 20 restaurants per city), so we load a city and filter in Python.
 That keeps ONE rule for safety (`dish_conflicts`) shared with the cart. For a much bigger
-catalogue push these filters into SQL and use PostGIS for distance.
+catalogue you would push these filters into SQL and use PostGIS for distance.
 """
 
 from collections import defaultdict
@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import not_found
 from app.core.geo import delivery_eta, haversine_km, travel_minutes
+from app.core.sanitize import REMOVED, sanitize_text
 from app.models.catalog import Dish, Restaurant
 from app.models.user import User
 from app.schemas.catalog import (
@@ -35,12 +36,15 @@ from app.services.location import distance_to, user_origin
 
 def restaurant_out(r: Restaurant, distance_km: float) -> RestaurantOut:
     """The one place a restaurant becomes API output (so output rules live in one spot)."""
+    description, flagged = sanitize_text(r.description)
+    name, name_flagged = sanitize_text(r.name)
     return RestaurantOut(
         id=r.id,
-        name=r.name,
+        name=name or REMOVED,
         city=r.city,
         cuisine=r.cuisine,
-        description=r.description,
+        description=description,
+        description_flagged=flagged or name_flagged,
         rating=r.rating,
         price_band=r.price_band,
         open_hours=r.open_hours,
@@ -54,7 +58,7 @@ def dish_out(d: Dish, distance_km: float, conflicts: list[str] | None = None) ->
     return DishOut(
         id=d.id,
         restaurant_id=d.restaurant_id,
-        name=d.name,
+        name=sanitize_text(d.name)[0] or REMOVED,
         veg_type=d.veg_type,
         jain_friendly=d.jain_friendly,
         spice_level=d.spice_level,

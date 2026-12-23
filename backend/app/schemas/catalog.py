@@ -70,7 +70,8 @@ class RestaurantOut(BaseModel):
     name: str
     city: str
     cuisine: str
-    description: str
+    description: str  # restaurant-written; any instruction-like sentences are removed
+    description_flagged: bool = False  # True if something was removed (untrusted source)
     rating: float
     price_band: int
     open_hours: str

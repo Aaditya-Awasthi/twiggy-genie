@@ -27,7 +27,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 mcp_app = build_app()  # must exist before the lifespan runs (creates the session manager)
-app = FastAPI(title="Twiggy Commerce API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Twiggy Commerce API", version="0.4.0", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(restaurants.router)

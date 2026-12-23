@@ -2,41 +2,13 @@ import json
 
 import httpx2
 import pytest
-import pytest_asyncio
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
-
-from app.db import session as db_session
-from app.mcp_server.server import build_app, build_mcp
 
 REQUIRED_TOOLS = {
     "search_restaurants", "get_menu", "add_to_cart", "view_cart",
     "preview_order", "place_order", "track_order", "cancel_order",
 }  # fmt: skip
-
-
-class Harness:
-    """A fresh MCP server per test. Use `async with mcp_app:` inside the test body: the session
-    manager must start and stop in the same task, which a pytest fixture cannot guarantee."""
-
-    def __init__(self) -> None:
-        self.server = build_mcp()
-        self.app = build_app(self.server)
-        self._run = None
-
-    async def __aenter__(self):
-        self._run = self.server.session_manager.run()
-        await self._run.__aenter__()
-        return self.app
-
-    async def __aexit__(self, *exc):
-        return await self._run.__aexit__(*exc)
-
-
-@pytest_asyncio.fixture
-async def mcp_app(seeded, session_factory, monkeypatch):
-    monkeypatch.setattr(db_session, "SessionLocal", session_factory)
-    return Harness()
 
 
 def connect(app, headers=None, mode="auto"):

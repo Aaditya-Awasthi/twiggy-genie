@@ -18,8 +18,12 @@ class Settings(BaseSettings):
     simulator_enabled: bool = True  # background loop that persists order status changes
     confirmation_ttl_seconds: int = 600  # how long a preview_order confirmation id stays valid
     data_dir: str = ""  # folder holding restaurants.json / dishes.json (default: <repo>/data)
-    google_api_key: str = ""
-    groq_api_key: str = ""
+    google_api_key: str = ""  # free key from Google AI Studio (primary model)
+    groq_api_key: str = ""  # free key from console.groq.com (fallback model)
+    llm_primary: str = "groq"  # "groq" or "gemini": which model answers first
+    gemini_model: str = "gemini-3.8-flash"
+    groq_model: str = "llama-3.3-70b-versatile"
+    agent_max_steps: int = 12  # model calls allowed in one chat turn
 
     def resolved_data_dir(self) -> Path:
         if self.data_dir:

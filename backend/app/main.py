@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, cart, orders, restaurants, users
+from app.api import auth, cart, chat, orders, restaurants, users
 from app.core.config import settings
 from app.core.errors import DomainError
 from app.db.session import SessionLocal
@@ -27,12 +27,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 mcp_app = build_app()  # must exist before the lifespan runs (creates the session manager)
-app = FastAPI(title="Twiggy Commerce API", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="Twiggy Commerce API", version="0.5.0", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(restaurants.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
+app.include_router(chat.router)
+app.state.mcp_app = mcp_app  # the agent talks to MCP through this, in-process
 
 
 @app.exception_handler(DomainError)

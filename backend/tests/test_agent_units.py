@@ -1,6 +1,9 @@
+import time
+
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from app.agent import llm
 from app.agent.affirm import is_affirmative, wants_cancel
 from app.agent.gate import OrderGate
 from app.agent.mcp_tools import ToolOutcome, clean_schema, trim_for_model
@@ -247,3 +250,82 @@ def test_llm_primary_setting_decides_the_order(monkeypatch):
     monkeypatch.setattr(settings, "groq_api_key", "")
     with pytest.raises(llm.LlmNotConfigured):
         llm.build_llm()
+
+
+# ----- fallback between language models -----
+
+
+class _Boom:
+    def __init__(self, exc):
+        self.exc = exc
+
+    async def ainvoke(self, messages, *a, **k):
+        raise self.exc
+
+
+class _Ok:
+    async def ainvoke(self, messages, *a, **k):
+        return "ok"
+
+
+@pytest.fixture(autouse=False)
+def fresh_cooldown():
+    llm._cooldown.clear()
+    yield
+    llm._cooldown.clear()
+
+
+async def test_a_rate_limited_primary_falls_back_to_the_next_model(fresh_cooldown):
+    chain = llm._Fallback([_Boom(RuntimeError("429 RESOURCE_EXHAUSTED")), _Ok()], ["a", "b"])
+    assert await chain.ainvoke([]) == "ok"
+    assert "a" in llm._cooldown  # and it is tried last for a while
+
+
+async def test_a_resting_model_is_tried_after_the_healthy_one(fresh_cooldown):
+    calls = []
+
+    class Track(_Ok):
+        def __init__(self, name):
+            self.name = name
+
+        async def ainvoke(self, messages, *a, **k):
+            calls.append(self.name)
+            return self.name
+
+    llm._cooldown["a"] = time.monotonic() + 30
+    chain = llm._Fallback([Track("a"), Track("b")], ["a", "b"])
+    assert await chain.ainvoke([]) == "b"
+    assert calls == ["b"]
+
+
+async def test_when_every_model_fails_the_error_names_each_one(fresh_cooldown):
+    chain = llm._Fallback(
+        [_Boom(RuntimeError("429 quota")), _Boom(RuntimeError("503 overloaded"))], ["gem", "groq"]
+    )
+    with pytest.raises(llm.AllModelsFailed) as info:
+        await chain.ainvoke([])
+    assert info.value.failures == [("gem", "rate limit reached"), ("groq", "overloaded")]
+    assert "gem: rate limit reached" in str(info.value)
+
+
+def test_reasoning_effort_is_configurable(monkeypatch):
+    from app.agent import llm as llm_module
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "groq_api_key", "g")
+    monkeypatch.setattr(settings, "google_api_key", "k")
+    monkeypatch.setattr(settings, "groq_model", "openai/gpt-oss-20b")
+    monkeypatch.setattr(settings, "gemini_model", "gemini-x")
+    monkeypatch.setattr(settings, "groq_reasoning_effort", "medium")
+    monkeypatch.setattr(settings, "gemini_reasoning_effort", "low")
+    built = llm_module.build_llm()
+    by_name = dict(zip(built.names, built.models, strict=True))
+    assert by_name["openai/gpt-oss-20b"].reasoning_effort == "medium"
+    assert by_name["gemini-x"].reasoning_effort == "low"
+
+
+def test_the_prompt_forbids_adding_dishes_nobody_chose():
+    from app.agent.prompts import Profile, system_prompt
+
+    text = system_prompt(Profile("A", "veg", [], "Pune", 500), False)
+    assert "Never add dishes" in text

@@ -20,9 +20,15 @@ class Settings(BaseSettings):
     data_dir: str = ""  # folder holding restaurants.json / dishes.json (default: <repo>/data)
     google_api_key: str = ""  # free key from Google AI Studio (primary model)
     groq_api_key: str = ""  # free key from console.groq.com (fallback model)
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"  # comma separated
     llm_primary: str = "groq"  # "groq" or "gemini": which model answers first
     gemini_model: str = "gemini-3.8-flash"
     groq_model: str = "llama-3.3-70b-versatile"
+    # How hard the models "think" before answering. Less thinking = fewer tokens, faster, and
+    # fewer rate-limit errors. Empty string = the provider default.
+    gemini_reasoning_effort: str = "medium"  # minimal, low, medium, high, xhigh
+    groq_reasoning_effort: str = "low"  # low, medium, high (gpt-oss models only)
+    groq_stt_model: str = "whisper-large-v3-turbo"  # speech to text for the mic button
     agent_max_steps: int = 12  # model calls allowed in one chat turn
 
     def resolved_data_dir(self) -> Path:

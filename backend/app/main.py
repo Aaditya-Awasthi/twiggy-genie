@@ -3,9 +3,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import auth, cart, chat, orders, restaurants, users
+from app.api import auth, cart, chat, orders, restaurants, users, voice
 from app.core.config import settings
 from app.core.errors import DomainError
 from app.db.session import SessionLocal
@@ -28,12 +29,20 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 mcp_app = build_app()  # must exist before the lifespan runs (creates the session manager)
 app = FastAPI(title="Twiggy Commerce API", version="0.5.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    # The browser app lives on another origin. Auth is a bearer header, so no cookies are shared.
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(restaurants.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(chat.router)
+app.include_router(voice.router)
 app.state.mcp_app = mcp_app  # the agent talks to MCP through this, in-process
 
 

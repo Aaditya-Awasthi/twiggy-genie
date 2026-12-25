@@ -19,6 +19,7 @@ from langgraph.errors import GraphRecursionError
 from starlette.types import ASGIApp
 
 from app.agent.graph import build_graph
+from app.agent.llm import AllModelsFailed
 from app.agent.mcp_tools import open_toolbox
 from app.agent.prompts import Profile, system_prompt
 from app.agent.sessions import Session, trim_history
@@ -103,6 +104,8 @@ async def run_turn(
         root = _root_cause(exc)
         if isinstance(root, GraphRecursionError):
             message = "That took too many steps. Please try a simpler ask."
+        elif isinstance(root, AllModelsFailed):
+            message = str(root)
         else:
             message = f"{type(root).__name__}: {root}"[:300]
         yield {"type": "error", "message": message}

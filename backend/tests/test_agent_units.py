@@ -324,8 +324,10 @@ def test_reasoning_effort_is_configurable(monkeypatch):
     assert by_name["gemini-x"].reasoning_effort == "low"
 
 
-def test_the_prompt_forbids_adding_dishes_nobody_chose():
+def test_the_prompt_says_to_act_on_orders_and_never_to_fake_a_preview():
     from app.agent.prompts import Profile, system_prompt
 
     text = system_prompt(Profile("A", "veg", [], "Pune", 500), False)
-    assert "Never add dishes" in text
+    assert "choose the best match yourself" in text  # an order request is acted on
+    assert "just answered" in text  # a "yes" to an availability question is not a choice
+    assert "Never write an order summary" in text  # the preview comes from the tool

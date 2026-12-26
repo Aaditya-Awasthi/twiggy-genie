@@ -1,8 +1,10 @@
-"""Pick the language model. LLM_PRIMARY (groq or gemini) answers first, the other is the backup."""
+"""Pick the language models. LLM_PRIMARY answers first; the others are backups, in order."""
 
 import logging
 import time
 from typing import Any
+
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.core.config import settings
 
@@ -36,12 +38,53 @@ def describe_failure(exc: BaseException) -> str:
         return "overloaded"
     if "timeout" in text or "timed out" in text:
         return "timed out"
+    if "thought_signature" in text:
+        return "cannot continue another model's tool calls"
     if "404" in text or "not found" in text:
         return "model name not found"
     if "401" in text or "403" in text or "api key" in text or "permission" in text:
         return "API key rejected"
     detail = " ".join(str(exc).split())[:110]
     return f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
+
+
+def is_gemini(name: str | None) -> bool:
+    return bool(name) and name.lower().startswith("gemini")
+
+
+def flatten_foreign_tool_history(messages: list[Any], target_is_gemini: bool) -> list[Any]:
+    """Make a conversation that another provider's model started safe to send to Gemini.
+
+    Gemini insists that every earlier tool call carries a "thought signature" that only Gemini
+    itself can make. If Groq (or any other model) made the tool calls so far in this turn and we
+    then fall back to Gemini, it answers 400. So those calls and their results are replaced by a
+    plain-text note of what already happened. Gemini's own tool calls are left untouched.
+    """
+    if not target_is_gemini:
+        return messages
+    out: list[Any] = []
+    i = 0
+    while i < len(messages):
+        m = messages[i]
+        origin = (getattr(m, "response_metadata", None) or {}).get("genie_model")
+        if isinstance(m, AIMessage) and m.tool_calls and origin and not is_gemini(origin):
+            results: list[ToolMessage] = []
+            j = i + 1
+            while j < len(messages) and isinstance(messages[j], ToolMessage):
+                results.append(messages[j])
+                j += 1
+            by_id = {r.tool_call_id: r for r in results}
+            lines = ["[Tool calls already made in this conversation by another model]"]
+            for call in m.tool_calls:
+                reply = by_id.get(call["id"])
+                answer = str(reply.content)[:4000] if reply is not None else "(no result)"
+                lines.append(f"- {call['name']}({call['args']}) returned: {answer}")
+            out.append(HumanMessage("\n".join(lines)))
+            i = j
+        else:
+            out.append(m)
+            i += 1
+    return out
 
 
 class _Fallback:
@@ -62,7 +105,14 @@ class _Fallback:
         failures: list[tuple[str, str]] = []
         for i in [*ready, *resting]:
             try:
-                return await self.bound[i].ainvoke(messages, *args, **kwargs)
+                sent = flatten_foreign_tool_history(list(messages), is_gemini(self.names[i]))
+                result = await self.bound[i].ainvoke(sent, *args, **kwargs)
+                if isinstance(result, AIMessage):  # remember who wrote it, for a later fallback
+                    result.response_metadata = {
+                        **(result.response_metadata or {}),
+                        "genie_model": self.names[i],
+                    }
+                return result
             except Exception as exc:  # any provider problem: move on to the next model
                 why = describe_failure(exc)
                 log.warning("model %s failed: %s", self.names[i], exc)

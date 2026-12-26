@@ -44,6 +44,10 @@ class OrderGate:
         self.user_text = ""
         self.user_yes = False
         self.pending: PendingPreview | None = None
+        self.cart_changed_since_preview = False
+        self.nudged_turn = -1
+        self.cart_changed_turn = -1
+        self.auto_previewed_turn = -1
 
     # ----- called by the agent loop -----
 
@@ -109,9 +113,41 @@ class OrderGate:
             final["confirmed_total"] = p.total  # supplied by code, never by the model
         return Decision(True, final)
 
+    def _unpreviewed_this_turn(self) -> bool:
+        return self.cart_changed_since_preview and self.cart_changed_turn == self.turn
+
+    def needs_preview_nudge(self, reply: str) -> bool:
+        """The turn is ending with a changed cart the user has not seen a real preview of.
+
+        A preview must come from the preview_order tool (it carries the confirmation id), never
+        from the model's own words. Once per turn, the loop sends the model back to do it.
+        """
+        return self._unpreviewed_this_turn() and self.nudged_turn != self.turn
+
+    def mark_nudged(self) -> None:
+        self.nudged_turn = self.turn
+
+    def needs_auto_preview(self) -> bool:
+        """The model was reminded and still did not call preview_order: the code does it."""
+        return (
+            self._unpreviewed_this_turn()
+            and self.nudged_turn == self.turn
+            and self.auto_previewed_turn != self.turn
+        )
+
+    def mark_auto_previewed(self) -> None:
+        self.auto_previewed_turn = self.turn
+
     def record(self, name: str, outcome: ToolOutcome) -> None:
         if not outcome.ok:
             return
+        if name == "preview_order":
+            self.cart_changed_since_preview = False
+        elif name in CART_CHANGING:
+            self.cart_changed_since_preview = True
+            self.cart_changed_turn = self.turn
+        elif name == "place_order":
+            self.cart_changed_since_preview = False
         if name == "preview_order" and outcome.data:
             self.pending = PendingPreview(
                 confirmation_id=outcome.data["confirmation_id"],

@@ -56,3 +56,16 @@ def is_affirmative(text: str) -> bool:
 def wants_cancel(text: str) -> bool:
     """True if the user's latest message asks for an order to be cancelled."""
     return _CANCEL.search(text.lower()) is not None
+
+
+# The model wrote its own "order summary" and asks to place it. A real preview is only ever
+# produced by the preview_order tool, so text like this without that call is a fake.
+_ASKS_TO_PLACE = re.compile(
+    r"place (?:this|the|your|my) order|should i place|shall i place|want me to place|"
+    r"order preview|reply\W{0,4}(?:with\W{0,3})?yes|say\W{0,3}yes|please confirm|"
+    r"confirm (?:the|this|your) order|order place kar|place kar"
+)
+
+
+def looks_like_order_confirmation(text: str) -> bool:
+    return bool(_ASKS_TO_PLACE.search(text.lower().replace("’", "'")))

@@ -118,7 +118,8 @@ async def run_turn(
     session.asked_clarifying_last_turn = (
         tool_calls == 0 and turn_text.strip().endswith("?") and bool(turn_text.strip())
     )
-    session.history = trim_history([*history, *new_messages])
+    kept = [m for m in new_messages if not m.additional_kwargs.get("genie_nudge")]
+    session.history = trim_history([*history, *kept])
     yield {
         "type": "done",
         "latency_ms": round((time.perf_counter() - started) * 1000),

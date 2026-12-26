@@ -1,4 +1,6 @@
-"""The 8 required Twiggy tools (+2 cart-edit helpers). Thin wrappers over the service layer.
+"""The 8 required Twiggy tools (+2 cart-edit helpers, +2 preference-memory tools).
+
+Thin wrappers over the service layer.
 
 Every rule (diet, allergens, closed restaurants, confirmation id) lives in app/services, so the
 REST API and MCP can never disagree.
@@ -13,7 +15,7 @@ from typing import Annotated, Literal
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,8 +28,18 @@ from app.schemas.cart import CartOut
 from app.schemas.catalog import MenuOut, MenuParams, SearchOut, SearchParams
 from app.schemas.order import OrderOut, OrderPreviewOut
 from app.services import cart as cart_service
+from app.services import memory as memory_service
 from app.services import orders as order_service
 from app.services import search as search_service
+
+
+class PreferenceSaved(BaseModel):
+    saved: str
+
+
+class Preferences(BaseModel):
+    preferences: list[str]
+    favourite_dishes: list[str]
 
 
 def _error(code: str, message: str, details: dict | None = None) -> ToolError:
@@ -251,3 +263,35 @@ def register(mcp: MCPServer) -> None:
             now = datetime.now(UTC)
             order = await order_service.cancel_order(session, user, order_id, now)
             return order_service.order_view(order, now)
+
+    @mcp.tool(
+        name="save_preference",
+        title="Remember a taste",
+        description=(
+            "Remember a lasting taste of the user, for example 'likes extra spicy food' or "
+            "'usually orders for two'. Use it only when the user states a lasting preference or "
+            "asks you to remember something. Never store diet or allergies here: those are in "
+            "the profile."
+        ),
+        annotations=WRITE,
+    )
+    async def save_preference(
+        ctx: Context, text: Annotated[str, Field(min_length=3, max_length=160)]
+    ) -> PreferenceSaved:
+        async with user_session(ctx) as (session, user):
+            memory = await memory_service.add_memory(session, user, text)
+            return PreferenceSaved(saved=memory.text)
+
+    @mcp.tool(
+        name="list_preferences",
+        title="What Genie remembers",
+        description="List the tastes remembered for this user and the dishes they order most.",
+        annotations=READ,
+    )
+    async def list_preferences(ctx: Context) -> Preferences:
+        async with user_session(ctx) as (session, user):
+            rows = await memory_service.list_memories(session, user)
+            return Preferences(
+                preferences=[m.text for m in rows],
+                favourite_dishes=await memory_service.favourites(session, user),
+            )

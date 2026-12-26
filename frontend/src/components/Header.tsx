@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Plus, Wallet } from "lucide-react";
+import { Heart, LogOut, Plus, Users, Wallet } from "lucide-react";
 import { rupees, seasonLabel } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { SnowGlobe } from "./Logo";
@@ -10,11 +10,15 @@ export function Header({
   busy,
   onNewChat,
   onSignOut,
+  onMemory,
+  onGroup,
 }: {
   profile: Profile;
   busy: boolean;
   onNewChat: () => void;
   onSignOut: () => void;
+  onMemory: () => void;
+  onGroup: () => void;
 }) {
   return (
     <header className="relative z-20 flex items-center gap-3 px-4 pb-2 pt-[60px] sm:px-6">
@@ -40,6 +44,12 @@ export function Header({
       </div>
 
       <div className="ml-auto flex items-center gap-1.5 md:ml-2">
+        <button type="button" onClick={onGroup} aria-label="Group order" title="Group order" className="btn-ghost focus-ring !px-3 !py-1.5 text-xs">
+          <Users size={14} /> <span className="hidden lg:inline">Group</span>
+        </button>
+        <button type="button" onClick={onMemory} aria-label="What Genie remembers" title="What Genie remembers" className="btn-ghost focus-ring !px-3 !py-1.5 text-xs">
+          <Heart size={14} /> <span className="hidden lg:inline">Memory</span>
+        </button>
         <button type="button" onClick={onNewChat} disabled={busy} className="btn-ghost focus-ring !px-3 !py-1.5 text-xs">
           <Plus size={14} /> <span className="hidden sm:inline">New chat</span>
         </button>

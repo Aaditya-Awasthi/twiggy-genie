@@ -153,3 +153,33 @@ export const ALLERGENS = ["dairy", "egg", "gluten", "peanut", "shellfish", "soy"
 export const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"] as const;
 
 export const FINAL_STATUSES: OrderStatus[] = ["DELIVERED", "CANCELLED"];
+
+export interface Suggestions {
+  daypart: string;
+  time: string;
+  weather: { temp_c: number; sky: string } | null;
+  chips: { label: string; ask: string }[];
+}
+
+export interface Memories {
+  memories: { id: string; text: string }[];
+  favourites: string[];
+}
+
+export interface GroupDish {
+  id: string;
+  name: string;
+  price: number;
+  veg_type: "veg" | "egg" | "nonveg";
+  restaurant: string;
+}
+
+export interface GroupView {
+  code: string;
+  host_name: string;
+  city: string;
+  restaurant: { id: string; name: string } | null;
+  closed: boolean;
+  items: { id: string; guest_name: string; dish_id: string; dish_name: string; veg_type: string; quantity: number; line_total: number }[];
+  total: number;
+}

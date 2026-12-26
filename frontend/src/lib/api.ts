@@ -1,4 +1,4 @@
-import type { Cart, ChatEvent, Order, Profile } from "./types";
+import type { Cart, ChatEvent, GroupDish, GroupView, Memories, Order, Profile, Suggestions } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
@@ -70,6 +70,26 @@ export const api = {
   clearCart: (token: string) => request<Cart>("/api/cart", token, { method: "DELETE" }),
   orders: (token: string) => request<Order[]>("/api/orders", token),
   order: (token: string, id: string) => request<Order>(`/api/orders/${encodeURIComponent(id)}`, token),
+  suggestions: (token: string) => request<Suggestions>("/api/suggestions", token),
+  memories: (token: string) => request<Memories>("/api/me/memories", token),
+  addMemory: (token: string, text: string) =>
+    request<{ id: string; text: string }>("/api/me/memories", token, {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    }),
+  forgetMemory: (token: string, id: string) =>
+    request<void>(`/api/me/memories/${encodeURIComponent(id)}`, token, { method: "DELETE" }),
+  createGroup: (token: string) => request<{ code: string; path: string }>("/api/groups", token, { method: "POST" }),
+  group: (code: string) => request<GroupView>(`/api/groups/${encodeURIComponent(code)}`, null),
+  groupDishes: (code: string, q: string) =>
+    request<{ dishes: GroupDish[] }>(`/api/groups/${encodeURIComponent(code)}/dishes?q=${encodeURIComponent(q)}`, null),
+  addGroupItem: (code: string, guest_name: string, dish_id: string, quantity = 1) =>
+    request<GroupView>(`/api/groups/${encodeURIComponent(code)}/items`, null, {
+      method: "POST",
+      body: JSON.stringify({ guest_name, dish_id, quantity }),
+    }),
+  checkoutGroup: (token: string, code: string) =>
+    request<Cart>(`/api/groups/${encodeURIComponent(code)}/checkout`, token, { method: "POST" }),
   /** Speech to text on the server, for browsers whose own speech service is unavailable. */
   async transcribe(token: string, audio: Blob, lang: "en" | "hi"): Promise<string> {
     let res: Response;
@@ -134,6 +154,47 @@ export async function* streamChat(
   } catch (err) {
     if (signal.aborted) return;
     throw err;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** Server-sent events from a GET endpoint (order tracking). Ends when the server ends it. */
+export async function* streamOrders(token: string, signal: AbortSignal): AsyncGenerator<Order> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/orders/stream`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
+  } catch {
+    return;
+  }
+  if (!res.ok || !res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+      let cut: number;
+      while ((cut = buffer.indexOf("\n\n")) !== -1) {
+        const block = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        const line = block.split("\n").find((l) => l.startsWith("data:"));
+        if (!line) continue;
+        try {
+          const event = JSON.parse(line.slice(5).trim()) as { type: string; order?: Order };
+          if (event.type === "order" && event.order) yield event.order;
+        } catch {
+          /* ignore a malformed event */
+        }
+      }
+    }
+  } catch {
+    /* a dropped connection: polling keeps the order fresh */
   } finally {
     reader.releaseLock();
   }

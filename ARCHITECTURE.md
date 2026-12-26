@@ -60,6 +60,36 @@ account, every dish is checked against the host's profile, host checks out into 
 that still needs preview + yes), time-of-day and weather suggestions (Open-Meteo, cached, with a
 graceful fallback).
 
+## Data model
+
+| Table | Holds |
+|---|---|
+| `users` | account, diet, allergens, city, default budget |
+| `addresses` | one delivery address per user |
+| `restaurants` | city, cuisine, open/closed, ETA, location; some descriptions carry injected text on purpose |
+| `dishes` | restaurant, price, veg type, allergens, spice level, rating |
+| `carts`, `cart_items` | one open cart per user, single restaurant |
+| `order_confirmations` | one-use preview ids: cart hash, total, expiry |
+| `orders`, `order_items` | placed orders with planned stage times and a status |
+| `user_memories` | tastes a user asked Genie to remember |
+| `group_orders`, `group_items` | shared baskets: a code, a host, guest names, dishes |
+
+## Trade-offs
+
+- **One service, not three.** REST, MCP and the agent share a process and a database. Simple to
+  deploy and keeps the rules in one place; the cost is that one free instance serves everything.
+- **Rules in code over prompts.** Slower to build and sometimes blunt (a refusal instead of a
+  clever workaround), but a model cannot be talked out of them.
+- **Simulated delivery, derived from the clock.** Status is computed from planned times, so it is
+  correct even if the background loop is resting. The loop only queries the database while an
+  order may be in flight, which lets the scale-to-zero free database sleep.
+- **In-memory chat sessions.** Fast and simple; a restart forgets the conversation (orders,
+  carts and memories live in Postgres).
+- **Free LLM tiers.** Zero cost, but rate limited (Gemini 20 requests a day, Groq 100 a day on
+  `gpt-oss-120b`), so evals run in batches and two providers back each other up.
+- **Not built:** a spice-level control and an email sign-in screen in the web app; the API already
+  supports both.
+
 ## Provider failover
 Gemini and Groq are both tried (`LLM_PRIMARY` picks the first). A rate-limited model is skipped
 for 45 s. Tool calls written by a different provider are flattened to text before Gemini sees them

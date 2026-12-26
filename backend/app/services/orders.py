@@ -35,7 +35,7 @@ from app.schemas.order import (
     OrderPreviewOut,
     TimelineEntry,
 )
-from app.services import lifecycle
+from app.services import activity, lifecycle
 from app.services.cart import cart_lines, get_cart
 from app.services.dietary import dish_conflicts
 
@@ -152,6 +152,7 @@ async def place_order(
     confirmed_total: int | None = None,
 ) -> Order:
     now = now or _now()
+    activity.poke()  # an order is about to be in flight: the simulator should be watching
     # Lock the row: two requests using the same id at the same time cannot both succeed.
     confirmation = await session.scalar(
         select(OrderConfirmation).where(OrderConfirmation.id == confirmation_id).with_for_update()

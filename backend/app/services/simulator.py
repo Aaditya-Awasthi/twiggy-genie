@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models.commerce import Order
-from app.services import lifecycle
+from app.services import activity, lifecycle
 from app.services.orders import sync_order
 
 logger = logging.getLogger(__name__)
@@ -40,9 +40,14 @@ async def tick(
 
 
 async def run_simulator(
-    session_factory: async_sessionmaker[AsyncSession], interval_seconds: float = 1.0
+    session_factory: async_sessionmaker[AsyncSession],
+    interval_seconds: float = 1.0,
+    idle_seconds: float = 5.0,
 ) -> None:
     while True:
+        if not activity.is_busy():
+            await asyncio.sleep(idle_seconds)  # no database call while nothing can be in flight
+            continue
         try:
             await tick(session_factory)
         except asyncio.CancelledError:

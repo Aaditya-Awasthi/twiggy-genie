@@ -305,3 +305,29 @@ def test_hosted_database_urls_are_made_asyncpg_friendly():
     )
     local = "postgresql+asyncpg://twiggy:twiggy@127.0.0.1:5433/twiggy"
     assert Settings(database_url=local).database_url == local
+
+
+# ---------- the simulator rests when idle (keeps a scale-to-zero database asleep) ----------
+
+
+async def test_the_simulator_makes_no_database_calls_while_idle_and_wakes_on_an_order(monkeypatch):
+    import asyncio
+
+    from app.services import activity, simulator
+
+    calls = []
+
+    async def fake_tick(factory, now=None):
+        calls.append(1)
+        return 0
+
+    monkeypatch.setattr(simulator, "tick", fake_tick)
+    monkeypatch.setattr(activity, "_awake_until", 0.0)  # long idle
+    task = asyncio.create_task(simulator.run_simulator(object(), 0.01, 0.01))
+    await asyncio.sleep(0.1)
+    assert calls == []  # nothing in flight: the database is left alone
+    activity.poke()  # what place_order does
+    await asyncio.sleep(0.1)
+    task.cancel()
+    assert calls  # busy again
+    assert activity.is_busy()

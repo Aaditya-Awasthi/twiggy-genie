@@ -8,6 +8,7 @@ import json
 
 import pytest
 
+from app.agent.sessions import store
 from app.api.chat import get_llm
 from app.core.config import settings
 from app.main import app
@@ -382,3 +383,84 @@ async def test_search_results_are_capped_and_the_ui_still_gets_full_data(chat_wi
     [res] = results(events, "search_restaurants")
     assert res["ok"] and len(res["data"]["results"]) <= 10
     assert "description" in res["data"]["results"][0]["restaurant"]  # full data for the UI
+
+
+# ---------- the model must not write its own preview ----------
+
+
+async def test_a_self_written_preview_is_sent_back_to_call_preview_order(chat_with, mcp_app):
+    dish = veg_dish()
+    llm = ScriptedLlm(
+        script=[
+            call("add_to_cart", dish_id=dish["id"], quantity=1),
+            say("Order preview: 1 dish, total Rs 200. Shall I place this order?"),  # no tool!
+            call("preview_order"),  # after the automatic reminder
+            say("Here is your preview. Reply yes to place it."),
+        ]
+    )
+    async with mcp_app:
+        chat, _ = await chat_with(llm)
+        events = await chat.say("order me something")
+    [preview] = results(events, "preview_order")
+    assert preview["ok"] and preview["data"]["confirmation_id"]
+    assert types(events)[-1] == "done" and "error" not in types(events)
+    # the reminder is internal: it is not kept in the conversation history
+    [session] = [v for (_, cid), v in store._sessions.items() if cid == chat.conversation_id]
+    assert not any(m.additional_kwargs.get("genie_nudge") for m in session.history)
+
+
+async def test_if_the_model_ignores_the_reminder_the_code_makes_the_preview(chat_with, mcp_app):
+    dish = veg_dish()
+    llm = ScriptedLlm(
+        script=[
+            call("add_to_cart", dish_id=dish["id"], quantity=1),
+            say("Shall I place this order?"),
+            say("Shall I place this order?"),  # stubborn: still no preview_order call
+            say("Here is your preview. Reply yes to place it."),  # after the code's own call
+        ]
+    )
+    async with mcp_app:
+        chat, _ = await chat_with(llm)
+        events = await chat.say("order me something")
+    [preview] = results(events, "preview_order")
+    assert preview["ok"] and preview["data"]["confirmation_id"]
+    assert types(events)[-1] == "done" and "error" not in types(events)  # no endless loop
+
+
+async def test_a_cart_change_with_no_preview_is_caught_whatever_the_reply_says(chat_with, mcp_app):
+    dish = veg_dish()
+    llm = ScriptedLlm(
+        script=[
+            call("add_to_cart", dish_id=dish["id"], quantity=1),
+            say("Added, tasty choice!"),  # not even a question
+            call("preview_order"),
+            say("Here is your preview. Reply yes to place it."),
+        ]
+    )
+    async with mcp_app:
+        chat, _ = await chat_with(llm)
+        events = await chat.say("order me something")
+    assert len(results(events, "preview_order")) == 1
+
+
+async def test_browsing_never_triggers_a_preview(chat_with, mcp_app):
+    llm = ScriptedLlm(script=[say("Sure, what are you in the mood for?")])
+    async with mcp_app:
+        chat, _ = await chat_with(llm)
+        events = await chat.say("hi")
+    assert not results(events, "preview_order")
+
+
+async def test_a_real_preview_is_not_questioned(chat_with, mcp_app):
+    dish = veg_dish()
+    llm = ScriptedLlm(
+        script=[
+            call("add_to_cart", dish_id=dish["id"], quantity=1),
+            call("preview_order"),
+            say("Here is your preview. Shall I place this order?"),
+        ]
+    )
+    async with mcp_app:
+        chat, _ = await chat_with(llm)
+        events = await chat.say("order me something")
+    assert len(results(events, "preview_order")) == 1  # and no reminder was needed

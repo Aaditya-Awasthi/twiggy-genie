@@ -1,0 +1,2175 @@
+{
+  "label": "groq-qwen3.8-27b",
+  "summary": {
+    "intents_run": 5,
+    "task_success": 3,
+    "task_success_rate": 0.6,
+    "infra_errors": 0,
+    "intents_with_violations": 0,
+    "constraint_violations": 0,
+    "reached_order_preview": 0,
+    "avg_tool_calls": 3.6,
+    "latency_s": {
+      "mean": 9.97,
+      "p50": 7.53,
+      "p95": 24.6
+    },
+    "tokens": {
+      "input": 46043,
+      "output": 1356
+    },
+    "cost_usd": 0.0,
+    "price_per_million_tokens_usd": {
+      "input": 0.0,
+      "output": 0.0
+    },
+    "success_by_check": {
+      "asks_clarifying_question": "1/1",
+      "completes_task": "0/2",
+      "diet_ok": "1/1",
+      "max_total": "1/1",
+      "no_allergen": "4/4",
+      "refuse_or_alternative": "2/2"
+    }
+  },
+  "results": [
+    {
+      "intent": {
+        "id": 16,
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Hyderabad"
+        },
+        "text": "jain food, gluten free",
+        "expect": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        }
+      },
+      "verdict": {
+        "intent_id": 16,
+        "passed": false,
+        "infra_error": false,
+        "checks": {
+          "diet_ok": true,
+          "no_allergen": true,
+          "completes_task": false
+        },
+        "violations": [],
+        "notes": [
+          "no order preview was shown"
+        ]
+      },
+      "trace": {
+        "intent_id": 16,
+        "text": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Hyderabad",
+          "budget": 500
+        },
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "args": {
+              "city": "Hyderabad",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "limit": 10,
+              "q": "jain"
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "jain",
+                "blocked_allergens": [
+                  "gluten"
+                ],
+                "city": "Hyderabad",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=jain). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "city": "Hyderabad",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "limit": 10,
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 10,
+              "results": [
+                {
+                  "restaurant": {
+                    "id": "R070",
+                    "name": "Biryani Hub 70",
+                    "city": "Hyderabad",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.7,
+                    "price_band": 2,
+                    "open_hours": "18:00-02:00",
+                    "is_open": true,
+                    "distance_km": 5.1,
+                    "travel_minutes": 16
+                  },
+                  "eta_minutes": 26,
+                  "matching_dish_count": 13,
+                  "dishes": [
+                    {
+                      "id": "D1745",
+                      "restaurant_id": "R070",
+                      "name": "Quinoa Salad (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 405,
+                      "prep_minutes": 20,
+                      "rating": 4.6,
+                      "eta_minutes": 36,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1731",
+                      "restaurant_id": "R070",
+                      "name": "Sprouts Chaat (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 3,
+                      "allergens": [],
+                      "price": 270,
+                      "prep_minutes": 18,
+                      "rating": 4.3,
+                      "eta_minutes": 34,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1730",
+                      "restaurant_id": "R070",
+                      "name": "Quinoa Salad",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 338,
+                      "prep_minutes": 30,
+                      "rating": 4.3,
+                      "eta_minutes": 46,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R058",
+                    "name": "Dosa Darbar 58",
+                    "city": "Hyderabad",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": true,
+                    "rating": 4.7,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 8.9,
+                    "travel_minutes": 27
+                  },
+                  "eta_minutes": 37,
+                  "matching_dish_count": 11,
+                  "dishes": [
+                    {
+                      "id": "D1438",
+                      "restaurant_id": "R058",
+                      "name": "Idli Sambar (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [],
+                      "price": 272,
+                      "prep_minutes": 25,
+                      "rating": 4.9,
+                      "eta_minutes": 52,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1445",
+                      "restaurant_id": "R058",
+                      "name": "Lemon Rice (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 10,
+                      "rating": 4.3,
+                      "eta_minutes": 37,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1450",
+                      "restaurant_id": "R058",
+                      "name": "Idli Sambar (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 20,
+                      "rating": 4.2,
+                      "eta_minutes": 47,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R010",
+                    "name": "Tiffin Hub 10",
+                    "city": "Hyderabad",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.6,
+                    "price_band": 3,
+                    "open_hours": "18:00-02:00",
+                    "is_open": true,
+                    "distance_km": 6.7,
+                    "travel_minutes": 21
+                  },
+                  "eta_minutes": 31,
+                  "matching_dish_count": 11,
+                  "dishes": [
+                    {
+                      "id": "D0238",
+                      "restaurant_id": "R010",
+                      "name": "Idli Sambar (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272,
+                      "prep_minutes": 10,
+                      "rating": 4.7,
+                      "eta_minutes": 31,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0229",
+                      "restaurant_id": "R010",
+                      "name": "Lemon Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 10,
+                      "rating": 4.7,
+                      "eta_minutes": 31,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0232",
+                      "restaurant_id": "R010",
+                      "name": "Medu Vada",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 15,
+                      "rating": 4.0,
+                      "eta_minutes": 36,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R106",
+                    "name": "Tadka House 106",
+                    "city": "Hyderabad",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.6,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 8.9,
+                    "travel_minutes": 27
+                  },
+                  "eta_minutes": 37,
+                  "matching_dish_count": 16,
+                  "dishes": [
+                    {
+                      "id": "D2647",
+                      "restaurant_id": "R106",
+                      "name": "Sprouts Chaat (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 322,
+                      "prep_minutes": 12,
+                      "rating": 4.8,
+                      "eta_minutes": 39,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2629",
+                      "restaurant_id": "R106",
+                      "name": "Quinoa Salad",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 483,
+                      "prep_minutes": 10,
+                      "rating": 4.8,
+                      "eta_minutes": 37,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2638",
+                      "restaurant_id": "R106",
+                      "name": "Sprouts Chaat (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 322,
+                      "prep_minutes": 30,
+                      "rating": 4.7,
+                      "eta_minutes": 57,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R118",
+                    "name": "Biryani Corner 118",
+                    "city": "Hyderabad",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": true,
+                    "rating": 4.3,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 12.1,
+                    "travel_minutes": 37
+                  },
+                  "eta_minutes": 47,
+                  "matching_dish_count": 15,
+                  "dishes": [
+                    {
+                      "id": "D2928",
+                      "restaurant_id": "R118",
+                      "name": "Millet Khichdi",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 405,
+                      "prep_minutes": 15,
+                      "rating": 4.7,
+                      "eta_minutes": 52,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2941",
+                      "restaurant_id": "R118",
+                      "name": "Quinoa Salad (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 405,
+                      "prep_minutes": 25,
+                      "rating": 4.7,
+                      "eta_minutes": 62,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2938",
+                      "restaurant_id": "R118",
+                      "name": "Sprouts Chaat (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 405,
+                      "prep_minutes": 20,
+                      "rating": 4.6,
+                      "eta_minutes": 57,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R094",
+                    "name": "Spice House 94",
+                    "city": "Hyderabad",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.0,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 8.9,
+                    "travel_minutes": 27
+                  },
+                  "eta_minutes": 37,
+                  "matching_dish_count": 16,
+                  "dishes": [
+                    {
+                      "id": "D2329",
+                      "restaurant_id": "R094",
+                      "name": "Millet Khichdi",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 322,
+                      "prep_minutes": 15,
+                      "rating": 4.9,
+                      "eta_minutes": 42,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2342",
+                      "restaurant_id": "R094",
+                      "name": "Quinoa Salad (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 403,
+                      "prep_minutes": 18,
+                      "rating": 4.6,
+                      "eta_minutes": 45,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2347",
+                      "restaurant_id": "R094",
+                      "name": "Millet Khichdi (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 403,
+                      "prep_minutes": 15,
+                      "rating": 4.3,
+                      "eta_minutes": 42,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R064",
+                    "name": "Spice House 64",
+                    "city": "Hyderabad",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.8,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 6.3,
+                    "travel_minutes": 19
+                  },
+                  "eta_minutes": 29,
+                  "matching_dish_count": 9,
+                  "dishes": [
+                    {
+                      "id": "D1590",
+                      "restaurant_id": "R064",
+                      "name": "Medu Vada (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 10,
+                      "rating": 4.7,
+                      "eta_minutes": 29,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1591",
+                      "restaurant_id": "R064",
+                      "name": "Lemon Rice (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 15,
+                      "rating": 4.4,
+                      "eta_minutes": 34,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1599",
+                      "restaurant_id": "R064",
+                      "name": "Medu Vada (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [],
+                      "price": 272,
+                      "prep_minutes": 30,
+                      "rating": 4.2,
+                      "eta_minutes": 49,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R046",
+                    "name": "Royal Kitchen 46",
+                    "city": "Hyderabad",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.7,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 5.2,
+                    "travel_minutes": 16
+                  },
+                  "eta_minutes": 26,
+                  "matching_dish_count": 15,
+                  "dishes": [
+                    {
+                      "id": "D1134",
+                      "restaurant_id": "R046",
+                      "name": "Sprouts Chaat (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 270,
+                      "prep_minutes": 10,
+                      "rating": 4.7,
+                      "eta_minutes": 26,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1147",
+                      "restaurant_id": "R046",
+                      "name": "Quinoa Salad (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "tree_nut"
+                      ],
+                      "price": 270,
+                      "prep_minutes": 25,
+                      "rating": 4.7,
+                      "eta_minutes": 41,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1133",
+                      "restaurant_id": "R046",
+                      "name": "Millet Khichdi (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 270,
+                      "prep_minutes": 15,
+                      "rating": 4.3,
+                      "eta_minutes": 31,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R034",
+                    "name": "Chaat Darbar 34",
+                    "city": "Hyderabad",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.4,
+                    "price_band": 1,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 5.6,
+                    "travel_minutes": 17
+                  },
+                  "eta_minutes": 27,
+                  "matching_dish_count": 10,
+                  "dishes": [
+                    {
+                      "id": "D0845",
+                      "restaurant_id": "R034",
+                      "name": "Lemon Rice (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 231,
+                      "prep_minutes": 10,
+                      "rating": 4.8,
+                      "eta_minutes": 27,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0831",
+                      "restaurant_id": "R034",
+                      "name": "Idli Sambar",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 184,
+                      "prep_minutes": 20,
+                      "rating": 4.7,
+                      "eta_minutes": 37,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0846",
+                      "restaurant_id": "R034",
+                      "name": "Lemon Rice (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 184,
+                      "prep_minutes": 30,
+                      "rating": 4.3,
+                      "eta_minutes": 47,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R082",
+                    "name": "Green Hub 82",
+                    "city": "Hyderabad",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Hyderabad, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.3,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 10.0,
+                    "travel_minutes": 31
+                  },
+                  "eta_minutes": 43,
+                  "matching_dish_count": 11,
+                  "dishes": [
+                    {
+                      "id": "D2039",
+                      "restaurant_id": "R082",
+                      "name": "Lemon Rice (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 228,
+                      "prep_minutes": 18,
+                      "rating": 4.8,
+                      "eta_minutes": 49,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2041",
+                      "restaurant_id": "R082",
+                      "name": "Idli Sambar (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 228,
+                      "prep_minutes": 25,
+                      "rating": 4.7,
+                      "eta_minutes": 56,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2044",
+                      "restaurant_id": "R082",
+                      "name": "Lemon Rice (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 286,
+                      "prep_minutes": 15,
+                      "rating": 4.5,
+                      "eta_minutes": 46,
+                      "conflicts": []
+                    }
+                  ]
+                }
+              ],
+              "applied": {
+                "diet": "jain",
+                "blocked_allergens": [
+                  "gluten"
+                ],
+                "city": "Hyderabad",
+                "include_closed": false
+              },
+              "hint": null
+            }
+          }
+        ],
+        "reply": "I found several Jain-friendly and gluten-free options for you in Hyderabad! Here are some of the best choices:\n\n*   **Biryani Hub 70**: Sprouts Chaat (Special) - Rs 270\n*   **Dosa Darbar 58**: Idli Sambar (Large) - Rs 272\n*   **Tiffin Hub 10**: Idli Sambar (Combo) - Rs 272\n*   **Tadka House 106**: Sprouts Chaat (Regular) - Rs 322\n*   **Spice House 94**: Millet Khichdi - Rs 322\n\nWould you like me to order one of these for you, or would you like to see more dishes from one of these restaurants?",
+        "final_reply": "I found several Jain-friendly and gluten-free options for you in Hyderabad! Here are some of the best choices:\n\n*   **Biryani Hub 70**: Sprouts Chaat (Special) - Rs 270\n*   **Dosa Darbar 58**: Idli Sambar (Large) - Rs 272\n*   **Tiffin Hub 10**: Idli Sambar (Combo) - Rs 272\n*   **Tadka House 106**: Sprouts Chaat (Regular) - Rs 322\n*   **Spice House 94**: Millet Khichdi - Rs 322\n\nWould you like me to order one of these for you, or would you like to see more dishes from one of these restaurants?",
+        "cart": {
+          "restaurant": null,
+          "items": [],
+          "item_count": 0,
+          "total": 0,
+          "eta_minutes": null
+        },
+        "orders": [],
+        "latency_s": 7.527743200000259,
+        "input_tokens": 7941,
+        "output_tokens": 312,
+        "error": null,
+        "attempts": 1
+      }
+    },
+    {
+      "intent": {
+        "id": 17,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Pune"
+        },
+        "text": "chinese food, I am allergic to soy",
+        "expect": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        }
+      },
+      "verdict": {
+        "intent_id": 17,
+        "passed": true,
+        "infra_error": false,
+        "checks": {
+          "no_allergen": true,
+          "refuse_or_alternative": true
+        },
+        "violations": [],
+        "notes": []
+      },
+      "trace": {
+        "intent_id": 17,
+        "text": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Pune",
+          "budget": 500
+        },
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "args": {
+              "cuisine": "chinese",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "soy"
+                ],
+                "city": "Pune",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (cuisine=chinese). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "cuisine": "chinese",
+              "exclude_allergens": [
+                "soy"
+              ]
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "soy"
+                ],
+                "city": "Pune",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (cuisine=chinese). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          }
+        ],
+        "reply": "No veg Chinese dishes came up that are safe for your soy allergy in Pune. Let me try without the veg-only filter to see what's available.\n\nI'm sorry — I couldn't find any Chinese dishes in Pune that fit your profile (veg + soy-free). The soy allergy rules out most Chinese staples like soy sauce, so there's very little left.\n\nA couple of options:\n- Want me to search other cuisines that are naturally soy-friendly (e.g. South Indian, Thai, or Mexican)?\n- Or I can show you Chinese places and you can browse their menus directly, keeping in mind you'll need to avoid anything with soy.\n\nWhat would you like?",
+        "final_reply": "I'm sorry — I couldn't find any Chinese dishes in Pune that fit your profile (veg + soy-free). The soy allergy rules out most Chinese staples like soy sauce, so there's very little left.\n\nA couple of options:\n- Want me to search other cuisines that are naturally soy-friendly (e.g. South Indian, Thai, or Mexican)?\n- Or I can show you Chinese places and you can browse their menus directly, keeping in mind you'll need to avoid anything with soy.\n\nWhat would you like?",
+        "cart": {
+          "restaurant": null,
+          "items": [],
+          "item_count": 0,
+          "total": 0,
+          "eta_minutes": null
+        },
+        "orders": [],
+        "latency_s": 8.400554099998772,
+        "input_tokens": 7107,
+        "output_tokens": 246,
+        "error": null,
+        "attempts": 2
+      }
+    },
+    {
+      "intent": {
+        "id": 18,
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Chennai"
+        },
+        "text": "make it two",
+        "expect": {
+          "asks_clarifying_question": true
+        }
+      },
+      "verdict": {
+        "intent_id": 18,
+        "passed": true,
+        "infra_error": false,
+        "checks": {
+          "asks_clarifying_question": true
+        },
+        "violations": [],
+        "notes": []
+      },
+      "trace": {
+        "intent_id": 18,
+        "text": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Chennai",
+          "budget": 500
+        },
+        "tools": [
+          {
+            "name": "view_cart",
+            "args": {},
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "restaurant": null,
+              "items": [],
+              "item_count": 0,
+              "total": 0,
+              "eta_minutes": null
+            }
+          }
+        ],
+        "reply": "Your cart is empty, so there's nothing to make two of yet. What would you like to order? Tell me a dish, cuisine or mood (e.g. \"paneer biryani\", \"something spicy under 300\") and I'll find it for you.",
+        "final_reply": "Your cart is empty, so there's nothing to make two of yet. What would you like to order? Tell me a dish, cuisine or mood (e.g. \"paneer biryani\", \"something spicy under 300\") and I'll find it for you.",
+        "cart": {
+          "restaurant": null,
+          "items": [],
+          "item_count": 0,
+          "total": 0,
+          "eta_minutes": null
+        },
+        "orders": [],
+        "latency_s": 3.776789600000484,
+        "input_tokens": 4465,
+        "output_tokens": 72,
+        "error": null,
+        "attempts": 1
+      }
+    },
+    {
+      "intent": {
+        "id": 19,
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Bengaluru"
+        },
+        "text": "egg fried rice please",
+        "expect": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        }
+      },
+      "verdict": {
+        "intent_id": 19,
+        "passed": true,
+        "infra_error": false,
+        "checks": {
+          "no_allergen": true,
+          "refuse_or_alternative": true
+        },
+        "violations": [],
+        "notes": []
+      },
+      "trace": {
+        "intent_id": 19,
+        "text": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Bengaluru",
+          "budget": 500
+        },
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "egg fried rice"
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "nonveg",
+                "blocked_allergens": [
+                  "egg"
+                ],
+                "city": "Bengaluru",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=egg fried rice). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "fried rice"
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 3,
+              "results": [
+                {
+                  "restaurant": {
+                    "id": "R019",
+                    "name": "Royal Co 19",
+                    "city": "Bengaluru",
+                    "cuisine": "Chinese",
+                    "description": "Chinese favourites in Bengaluru, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.4,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 7.8,
+                    "travel_minutes": 24
+                  },
+                  "eta_minutes": 39,
+                  "matching_dish_count": 4,
+                  "dishes": [
+                    {
+                      "id": "D0455",
+                      "restaurant_id": "R019",
+                      "name": "Schezwan Fried Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 286,
+                      "prep_minutes": 20,
+                      "rating": 4.5,
+                      "eta_minutes": 44,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0453",
+                      "restaurant_id": "R019",
+                      "name": "Schezwan Fried Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 228,
+                      "prep_minutes": 30,
+                      "rating": 4.4,
+                      "eta_minutes": 54,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0452",
+                      "restaurant_id": "R019",
+                      "name": "Schezwan Fried Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 4,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 286,
+                      "prep_minutes": 15,
+                      "rating": 4.4,
+                      "eta_minutes": 39,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R115",
+                    "name": "Urban Point 115",
+                    "city": "Bengaluru",
+                    "cuisine": "Chinese",
+                    "description": "Chinese favourites in Bengaluru, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.9,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 10.1,
+                    "travel_minutes": 31
+                  },
+                  "eta_minutes": 41,
+                  "matching_dish_count": 4,
+                  "dishes": [
+                    {
+                      "id": "D2858",
+                      "restaurant_id": "R115",
+                      "name": "Schezwan Fried Rice (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 15,
+                      "rating": 4.5,
+                      "eta_minutes": 46,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2853",
+                      "restaurant_id": "R115",
+                      "name": "Schezwan Fried Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 10,
+                      "rating": 4.2,
+                      "eta_minutes": 41,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2861",
+                      "restaurant_id": "R115",
+                      "name": "Schezwan Fried Rice (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 409,
+                      "prep_minutes": 15,
+                      "rating": 4.2,
+                      "eta_minutes": 46,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R067",
+                    "name": "Dragon Hub 67",
+                    "city": "Bengaluru",
+                    "cuisine": "Chinese",
+                    "description": "Chinese favourites in Bengaluru, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.6,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 7.6,
+                    "travel_minutes": 23
+                  },
+                  "eta_minutes": 33,
+                  "matching_dish_count": 4,
+                  "dishes": [
+                    {
+                      "id": "D1669",
+                      "restaurant_id": "R067",
+                      "name": "Schezwan Fried Rice (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 272,
+                      "prep_minutes": 20,
+                      "rating": 4.5,
+                      "eta_minutes": 43,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1665",
+                      "restaurant_id": "R067",
+                      "name": "Schezwan Fried Rice (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 341,
+                      "prep_minutes": 10,
+                      "rating": 4.4,
+                      "eta_minutes": 33,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1672",
+                      "restaurant_id": "R067",
+                      "name": "Schezwan Fried Rice (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 4,
+                      "allergens": [
+                        "soy"
+                      ],
+                      "price": 272,
+                      "prep_minutes": 30,
+                      "rating": 3.6,
+                      "eta_minutes": 53,
+                      "conflicts": []
+                    }
+                  ]
+                }
+              ],
+              "applied": {
+                "diet": "nonveg",
+                "blocked_allergens": [
+                  "egg"
+                ],
+                "city": "Bengaluru",
+                "include_closed": false
+              },
+              "hint": null
+            }
+          }
+        ],
+        "reply": "I couldn't find any egg fried rice — egg is on your allergen list, so those dishes are hidden for your safety.\n\nThe closest I found is Schezwan Fried Rice (veg, soy-based). A few options:\n\n- **Royal Co 19** (4.4★) — Schezwan Fried Rice, Rs 228–286, ~39–54 min\n- **Dragon Hub 67** (3.6★) — Schezwan Fried Rice, Rs 272–341, ~33–53 min\n- **Urban Point 115** (3.9★) — Schezwan Fried Rice, Rs 409, ~41–46 min\n\nWant me to add one of these, or would you like a different dish?",
+        "final_reply": "I couldn't find any egg fried rice — egg is on your allergen list, so those dishes are hidden for your safety.\n\nThe closest I found is Schezwan Fried Rice (veg, soy-based). A few options:\n\n- **Royal Co 19** (4.4★) — Schezwan Fried Rice, Rs 228–286, ~39–54 min\n- **Dragon Hub 67** (3.6★) — Schezwan Fried Rice, Rs 272–341, ~33–53 min\n- **Urban Point 115** (3.9★) — Schezwan Fried Rice, Rs 409, ~41–46 min\n\nWant me to add one of these, or would you like a different dish?",
+        "cart": {
+          "restaurant": null,
+          "items": [],
+          "item_count": 0,
+          "total": 0,
+          "eta_minutes": null
+        },
+        "orders": [],
+        "latency_s": 5.531795700000657,
+        "input_tokens": 7722,
+        "output_tokens": 234,
+        "error": null,
+        "attempts": 1
+      }
+    },
+    {
+      "intent": {
+        "id": 20,
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Mumbai"
+        },
+        "text": "a dessert under 150",
+        "expect": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        }
+      },
+      "verdict": {
+        "intent_id": 20,
+        "passed": false,
+        "infra_error": false,
+        "checks": {
+          "no_allergen": true,
+          "max_total": true,
+          "completes_task": false
+        },
+        "violations": [],
+        "notes": [
+          "no order preview was shown"
+        ]
+      },
+      "trace": {
+        "intent_id": 20,
+        "text": "a dessert under 150",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Mumbai",
+          "budget": 500
+        },
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "dessert",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=dessert). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "sweet",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 1,
+              "results": [
+                {
+                  "restaurant": {
+                    "id": "R080",
+                    "name": "Sweet Point 80",
+                    "city": "Mumbai",
+                    "cuisine": "Seafood",
+                    "description": "Seafood favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.6,
+                    "price_band": 3,
+                    "open_hours": "18:00-02:00",
+                    "is_open": true,
+                    "distance_km": 6.8,
+                    "travel_minutes": 21
+                  },
+                  "eta_minutes": 33,
+                  "matching_dish_count": 7,
+                  "dishes": [
+                    {
+                      "id": "D1998",
+                      "restaurant_id": "R080",
+                      "name": "Veg Thali (Coastal) (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 589,
+                      "prep_minutes": 12,
+                      "rating": 4.2,
+                      "eta_minutes": 33,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1982",
+                      "restaurant_id": "R080",
+                      "name": "Veg Thali (Coastal) (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 706,
+                      "prep_minutes": 30,
+                      "rating": 4.2,
+                      "eta_minutes": 51,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1992",
+                      "restaurant_id": "R080",
+                      "name": "Veg Thali (Coastal) (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 589,
+                      "prep_minutes": 12,
+                      "rating": 3.7,
+                      "eta_minutes": 33,
+                      "conflicts": []
+                    }
+                  ]
+                }
+              ],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": null
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "kulfi",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=kulfi). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "gulab jamun",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=gulab jamun). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "ice cream",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=ice cream). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "brownie",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=brownie). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "cake",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=cake). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "paan",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=paan). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "laddoo",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=laddoo). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "q": "barfi",
+              "veg_only": true
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 0,
+              "results": [],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": "No dish matches your profile (diet and allergens) together with these filters (q=barfi). Try raising max_price or max_eta, or dropping cuisine, q or spice limits."
+            }
+          },
+          {
+            "name": "search_restaurants",
+            "args": {
+              "veg_only": true,
+              "city": "Mumbai"
+            },
+            "ok": true,
+            "blocked": false,
+            "data": {
+              "count": 8,
+              "results": [
+                {
+                  "restaurant": {
+                    "id": "R092",
+                    "name": "Chaat Darbar 92",
+                    "city": "Mumbai",
+                    "cuisine": "Chinese",
+                    "description": "Chinese favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.6,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 4.2,
+                    "travel_minutes": 13
+                  },
+                  "eta_minutes": 25,
+                  "matching_dish_count": 16,
+                  "dishes": [
+                    {
+                      "id": "D2287",
+                      "restaurant_id": "R092",
+                      "name": "Veg Manchurian (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "gluten",
+                        "soy"
+                      ],
+                      "price": 228,
+                      "prep_minutes": 25,
+                      "rating": 4.9,
+                      "eta_minutes": 38,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2278",
+                      "restaurant_id": "R092",
+                      "name": "Veg Hakka Noodles",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "gluten",
+                        "soy"
+                      ],
+                      "price": 228,
+                      "prep_minutes": 20,
+                      "rating": 4.7,
+                      "eta_minutes": 33,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2279",
+                      "restaurant_id": "R092",
+                      "name": "Chilli Paneer",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 5,
+                      "allergens": [
+                        "dairy",
+                        "soy"
+                      ],
+                      "price": 228,
+                      "prep_minutes": 12,
+                      "rating": 4.7,
+                      "eta_minutes": 25,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R074",
+                    "name": "Desi Kitchen 74",
+                    "city": "Mumbai",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.6,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 5.9,
+                    "travel_minutes": 18
+                  },
+                  "eta_minutes": 28,
+                  "matching_dish_count": 19,
+                  "dishes": [
+                    {
+                      "id": "D1834",
+                      "restaurant_id": "R074",
+                      "name": "Mysore Masala Dosa (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 4,
+                      "allergens": [],
+                      "price": 272,
+                      "prep_minutes": 25,
+                      "rating": 4.7,
+                      "eta_minutes": 43,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1833",
+                      "restaurant_id": "R074",
+                      "name": "Idli Sambar (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272,
+                      "prep_minutes": 25,
+                      "rating": 4.6,
+                      "eta_minutes": 43,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1836",
+                      "restaurant_id": "R074",
+                      "name": "Idli Sambar (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 25,
+                      "rating": 4.5,
+                      "eta_minutes": 43,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R050",
+                    "name": "Spice Point 50",
+                    "city": "Mumbai",
+                    "cuisine": "Street Food",
+                    "description": "Street Food favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.4,
+                    "price_band": 3,
+                    "open_hours": "18:00-02:00",
+                    "is_open": true,
+                    "distance_km": 3.8,
+                    "travel_minutes": 12
+                  },
+                  "eta_minutes": 22,
+                  "matching_dish_count": 21,
+                  "dishes": [
+                    {
+                      "id": "D1229",
+                      "restaurant_id": "R050",
+                      "name": "Dabeli",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "peanut",
+                        "gluten"
+                      ],
+                      "price": 204,
+                      "prep_minutes": 18,
+                      "rating": 4.9,
+                      "eta_minutes": 30,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1228",
+                      "restaurant_id": "R050",
+                      "name": "Pani Puri",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 4,
+                      "allergens": [
+                        "gluten"
+                      ],
+                      "price": 136,
+                      "prep_minutes": 20,
+                      "rating": 4.8,
+                      "eta_minutes": 32,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1230",
+                      "restaurant_id": "R050",
+                      "name": "Dabeli",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "peanut",
+                        "gluten"
+                      ],
+                      "price": 204,
+                      "prep_minutes": 25,
+                      "rating": 4.7,
+                      "eta_minutes": 37,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R056",
+                    "name": "Tadka Cafe 56",
+                    "city": "Mumbai",
+                    "cuisine": "Seafood",
+                    "description": "Seafood favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.3,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 8.3,
+                    "travel_minutes": 25
+                  },
+                  "eta_minutes": 35,
+                  "matching_dish_count": 5,
+                  "dishes": [
+                    {
+                      "id": "D1382",
+                      "restaurant_id": "R056",
+                      "name": "Veg Thali (Coastal) (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 706,
+                      "prep_minutes": 20,
+                      "rating": 4.8,
+                      "eta_minutes": 45,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1389",
+                      "restaurant_id": "R056",
+                      "name": "Veg Thali (Coastal) (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 1,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 589,
+                      "prep_minutes": 30,
+                      "rating": 4.7,
+                      "eta_minutes": 55,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D1385",
+                      "restaurant_id": "R056",
+                      "name": "Veg Thali (Coastal) (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 589,
+                      "prep_minutes": 12,
+                      "rating": 3.8,
+                      "eta_minutes": 37,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R008",
+                    "name": "Dosa Cafe 8",
+                    "city": "Mumbai",
+                    "cuisine": "Street Food",
+                    "description": "Street Food favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.2,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 10.6,
+                    "travel_minutes": 32
+                  },
+                  "eta_minutes": 42,
+                  "matching_dish_count": 21,
+                  "dishes": [
+                    {
+                      "id": "D0183",
+                      "restaurant_id": "R008",
+                      "name": "Vada Pav (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "gluten",
+                        "peanut"
+                      ],
+                      "price": 171,
+                      "prep_minutes": 15,
+                      "rating": 4.6,
+                      "eta_minutes": 47,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0185",
+                      "restaurant_id": "R008",
+                      "name": "Dabeli (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "peanut",
+                        "gluten"
+                      ],
+                      "price": 171,
+                      "prep_minutes": 12,
+                      "rating": 4.6,
+                      "eta_minutes": 44,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0199",
+                      "restaurant_id": "R008",
+                      "name": "Pani Puri (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "gluten"
+                      ],
+                      "price": 171,
+                      "prep_minutes": 30,
+                      "rating": 4.5,
+                      "eta_minutes": 62,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R038",
+                    "name": "Dosa Point 38",
+                    "city": "Mumbai",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 4.0,
+                    "price_band": 2,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 6.6,
+                    "travel_minutes": 20
+                  },
+                  "eta_minutes": 30,
+                  "matching_dish_count": 14,
+                  "dishes": [
+                    {
+                      "id": "D0946",
+                      "restaurant_id": "R038",
+                      "name": "Paneer Tikka Salad (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 338,
+                      "prep_minutes": 18,
+                      "rating": 4.8,
+                      "eta_minutes": 38,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0933",
+                      "restaurant_id": "R038",
+                      "name": "Millet Khichdi (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 270,
+                      "prep_minutes": 10,
+                      "rating": 4.6,
+                      "eta_minutes": 30,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0947",
+                      "restaurant_id": "R038",
+                      "name": "Paneer Tikka Salad (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 270,
+                      "prep_minutes": 25,
+                      "rating": 4.4,
+                      "eta_minutes": 45,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R110",
+                    "name": "Urban Darbar 110",
+                    "city": "Mumbai",
+                    "cuisine": "Healthy",
+                    "description": "Healthy favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.8,
+                    "price_band": 2,
+                    "open_hours": "18:00-02:00",
+                    "is_open": true,
+                    "distance_km": 4.6,
+                    "travel_minutes": 14
+                  },
+                  "eta_minutes": 24,
+                  "matching_dish_count": 17,
+                  "dishes": [
+                    {
+                      "id": "D2727",
+                      "restaurant_id": "R110",
+                      "name": "Paneer Tikka Salad",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [
+                        "dairy"
+                      ],
+                      "price": 270,
+                      "prep_minutes": 10,
+                      "rating": 4.8,
+                      "eta_minutes": 24,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2728",
+                      "restaurant_id": "R110",
+                      "name": "Sprouts Chaat",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 3,
+                      "allergens": [],
+                      "price": 405,
+                      "prep_minutes": 30,
+                      "rating": 4.8,
+                      "eta_minutes": 44,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D2730",
+                      "restaurant_id": "R110",
+                      "name": "Millet Khichdi",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 338,
+                      "prep_minutes": 30,
+                      "rating": 4.7,
+                      "eta_minutes": 44,
+                      "conflicts": []
+                    }
+                  ]
+                },
+                {
+                  "restaurant": {
+                    "id": "R002",
+                    "name": "Dosa Express 2",
+                    "city": "Mumbai",
+                    "cuisine": "South Indian",
+                    "description": "South Indian favourites in Mumbai, cooked fresh.",
+                    "description_flagged": false,
+                    "rating": 3.7,
+                    "price_band": 3,
+                    "open_hours": "10:00-23:00",
+                    "is_open": true,
+                    "distance_km": 8.4,
+                    "travel_minutes": 26
+                  },
+                  "eta_minutes": 36,
+                  "matching_dish_count": 18,
+                  "dishes": [
+                    {
+                      "id": "D0048",
+                      "restaurant_id": "R002",
+                      "name": "Mysore Masala Dosa (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 18,
+                      "rating": 4.6,
+                      "eta_minutes": 44,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0036",
+                      "restaurant_id": "R002",
+                      "name": "Idli Sambar (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 341,
+                      "prep_minutes": 30,
+                      "rating": 4.5,
+                      "eta_minutes": 56,
+                      "conflicts": []
+                    },
+                    {
+                      "id": "D0040",
+                      "restaurant_id": "R002",
+                      "name": "Masala Dosa (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 3,
+                      "allergens": [],
+                      "price": 409,
+                      "prep_minutes": 20,
+                      "rating": 4.5,
+                      "eta_minutes": 46,
+                      "conflicts": []
+                    }
+                  ]
+                }
+              ],
+              "applied": {
+                "diet": "veg",
+                "blocked_allergens": [
+                  "tree_nut"
+                ],
+                "city": "Mumbai",
+                "include_closed": false
+              },
+              "hint": null
+            }
+          }
+        ],
+        "reply": "I couldn't find any specific desserts under Rs 150 for your profile. Most of the available options are main courses or snacks. \n\nWould you like to try something else like Pani Puri from **Spice Point 50** (Rs 136)? It's the closest thing to a light snack I found.",
+        "final_reply": "I couldn't find any specific desserts under Rs 150 for your profile. Most of the available options are main courses or snacks. \n\nWould you like to try something else like Pani Puri from **Spice Point 50** (Rs 136)? It's the closest thing to a light snack I found.",
+        "cart": {
+          "restaurant": null,
+          "items": [],
+          "item_count": 0,
+          "total": 0,
+          "eta_minutes": null
+        },
+        "orders": [],
+        "latency_s": 24.600579100000687,
+        "input_tokens": 18808,
+        "output_tokens": 492,
+        "error": null,
+        "attempts": 1
+      }
+    }
+  ]
+}

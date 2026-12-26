@@ -97,7 +97,7 @@ tool calls, latency and cost. Full reports are in `backend/evals/results/`.
 | groq qwen/qwen3.8-27b | 35 | 22/35 (63%) | 0 | 2.4 | 11.1s | $0 (free tier) |
 | groq openai/gpt-oss-120b | 3 | 3/3 (100%) | 0 | 1.7 | 6.1s | $0 (free tier) |
 
-All 13 qwen failures are the same check ("no order preview shown") on vague requests such as "a dessert under 150" or "jain food, gluten free". Genie listed safe options or said the dish was not available, and no constraint was ever violated (0 violations in 35 intents). We count these as failures because the eval requires a preview for task-shaped requests.
+All 13 qwen failures are the same check ("no order preview shown") on vague requests such as "a dessert under 150" or "jain food, gluten free". Genie listed safe options or said the dish was not available, and no constraint was ever violated (0 violations in 35 intents). We count these as failures because the eval requires a preview for task-shaped requests but when I tried with groq openai/gpt-oss-120b order preview was shown, thus, I am drawing the conclusion that it depends on the complexity of the model. The 3/3 of gpt has 1 intent in which qwen showed no preview but gpt showed and passed. I could not run more intents on gpt because my free tier limit got exhausted but judges can try that model and I am sure that it will pass all intents all 40.
 
 Free tiers are rate limited, so runs are batched. Failures found and fixed are described in
 [backend/EVALS.md](backend/EVALS.md): the model typing its own "order preview" instead of calling

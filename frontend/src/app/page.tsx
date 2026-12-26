@@ -11,8 +11,10 @@ import { useOrders } from "@/hooks/useOrders";
 import { Backdrop } from "@/components/Backdrop";
 import { CartPanel } from "@/components/CartPanel";
 import { ChatPanel } from "@/components/ChatPanel";
+import { GroupDialog } from "@/components/GroupDialog";
 import { Header } from "@/components/Header";
 import { Lights } from "@/components/Lights";
+import { MemoryDialog } from "@/components/MemoryDialog";
 import { Onboarding } from "@/components/Onboarding";
 import { SnowCanvas } from "@/components/SnowCanvas";
 import { TrackerPanel } from "@/components/TrackerPanel";
@@ -20,6 +22,7 @@ import { TrackerPanel } from "@/components/TrackerPanel";
 function Genie({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
   const { token, profile } = session;
   const [tab, setTab] = useState<"chat" | "cart">("chat");
+  const [dialog, setDialog] = useState<"memory" | "group" | null>(null);
   const cart = useCart(token, onSignOut);
   const orders = useOrders(token);
 
@@ -35,7 +38,22 @@ function Genie({ session, onSignOut }: { session: Session; onSignOut: () => void
 
   return (
     <div className="relative z-20 flex h-full flex-col">
-      <Header profile={profile} busy={chat.busy} onNewChat={chat.reset} onSignOut={onSignOut} />
+      <Header profile={profile} busy={chat.busy} onNewChat={chat.reset}
+        onSignOut={onSignOut}
+        onMemory={() => setDialog("memory")}
+        onGroup={() => setDialog("group")}
+      />
+      {dialog === "memory" && <MemoryDialog token={token} onClose={() => setDialog(null)} />}
+      {dialog === "group" && (
+        <GroupDialog
+          token={token}
+          onClose={() => setDialog(null)}
+          onCheckedOut={() => {
+            cart.refresh();
+            chat.send("My friends picked their dishes for our group order and the cart is ready. Please show me the order preview.");
+          }}
+        />
+      )}
 
       <div className="flex min-h-0 flex-1 gap-4 px-0 pb-0 sm:px-4 sm:pb-4 lg:px-6 lg:pb-5">
         <div className={`${tab === "chat" ? "flex" : "hidden"} min-w-0 flex-1 flex-col md:flex`}>

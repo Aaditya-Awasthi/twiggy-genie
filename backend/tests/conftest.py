@@ -1,5 +1,7 @@
 import os
 
+os.environ.setdefault("WEATHER_ENABLED", "false")  # tests never call the weather service
+
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.engine import make_url

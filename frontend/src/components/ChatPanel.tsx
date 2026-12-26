@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/api";
 import { greeting, suggestions } from "@/lib/format";
 import type { Order, Profile } from "@/lib/types";
 import type { ChatMessage } from "@/hooks/useChat";
@@ -40,7 +41,27 @@ export function ChatPanel({ token, messages, busy, profile, onSend, onStop, onRe
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const activePreviewId = useMemo(() => findActivePreview(messages), [messages]);
-  const chips = useMemo(() => suggestions(), []);
+  const [live, setLive] = useState<{ label: string; prompt: string }[]>([]);
+  const [moment, setMoment] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .suggestions(token)
+      .then((s) => {
+        if (cancelled) return;
+        setLive(s.chips.map((c) => ({ label: c.label, prompt: c.ask })));
+        setMoment(s.weather ? `${s.weather.sky}, ${Math.round(s.weather.temp_c)}°C` : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+  const chips = useMemo(() => {
+    const fixed = suggestions();
+    const labels = new Set(live.map((c) => c.label));
+    return [...live, ...fixed.filter((c) => !labels.has(c.label))].slice(0, 6);
+  }, [live]);
 
   const last = messages[messages.length - 1];
   const lastText =
@@ -80,6 +101,11 @@ export function ChatPanel({ token, messages, busy, profile, onSend, onStop, onRe
               already knows you're {profile.diet === "nonveg" ? "eating anything" : profile.diet}
               {profile.allergens.length > 0 ? ` and avoiding ${profile.allergens.join(", ").replace("_", " ")}` : ""}.
             </p>
+            {moment && (
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-frost-300">
+                Right now in {profile.city}: {moment}
+              </p>
+            )}
             <div className="mt-7 flex flex-wrap justify-center gap-2.5">
               {chips.map((c, i) => (
                 <button

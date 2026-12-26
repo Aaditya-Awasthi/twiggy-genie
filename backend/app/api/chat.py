@@ -11,8 +11,10 @@ from app.agent.llm import LlmNotConfigured, build_llm
 from app.agent.prompts import Profile
 from app.agent.sessions import store
 from app.agent.stream import run_turn
-from app.api.deps import CurrentUser
+from app.api.deps import CurrentUser, SessionDep
 from app.core.errors import DomainError
+from app.services import context as context_service
+from app.services import memory as memory_service
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -37,16 +39,26 @@ def sse(event: dict) -> str:
 
 @router.post("")
 async def chat(
-    body: ChatIn, request: Request, user: CurrentUser, llm: Annotated[object, Depends(get_llm)]
+    body: ChatIn,
+    request: Request,
+    user: CurrentUser,
+    session_db: SessionDep,
+    llm: Annotated[object, Depends(get_llm)],
 ) -> StreamingResponse:
     """Talk to Genie. The answer streams back as server-sent events (see app/agent/stream.py)."""
     # Read everything we need from the user NOW: the database session ends with this request.
+    memories = tuple(m.text for m in await memory_service.list_memories(session_db, user))
+    favourites = tuple(await memory_service.favourites(session_db, user))
+    moment = (await context_service.context_for(user.city))["hint"]
     profile = Profile(
         name=user.name,
         diet=user.diet,
         allergens=list(user.allergens),
         city=user.city,
         budget=user.default_budget,
+        memories=memories,
+        favourites=favourites,
+        moment=moment,
     )
     token = request.headers["authorization"].split(" ", 1)[1].strip()
     conversation_id = body.conversation_id or uuid.uuid4().hex[:16]

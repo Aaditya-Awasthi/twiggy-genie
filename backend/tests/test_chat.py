@@ -104,7 +104,7 @@ async def test_a_turn_streams_tool_calls_results_text_and_a_summary(chat_with, m
     assert text_of(events) == "Found two places for you."
     done = events[-1]
     assert done["tool_calls"] == 1 and done["latency_ms"] >= 0
-    assert "add_to_cart" in llm.bound and len(llm.bound) == 10
+    assert "add_to_cart" in llm.bound and len(llm.bound) == 12
 
 
 async def test_the_conversation_is_remembered_between_turns(chat_with, mcp_app):

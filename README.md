@@ -93,8 +93,9 @@ Runs sample intents end to end over HTTP and reports task success, constraint vi
 tool calls, latency and cost. Full reports are in `backend/evals/results/`.
 
 | Model | Intents | Task success | Constraint violations | Avg tool calls | Latency (mean) | Cost |
-|groq qwen/qwen3.8-27b|35|22/35 (63%)|0|2.4|11.1s|$0 (free tier)|
-|groq openai/gpt-oss-120b|3|3/3 (100%) |0|1.7|6.1s|$0 (free tier)|
+|---|---|---|---|---|---|---|
+| groq qwen/qwen3.8-27b | 35 | 22/35 (63%) | 0 | 2.4 | 11.1s | $0 (free tier) |
+| groq openai/gpt-oss-120b | 3 | 3/3 (100%) | 0 | 1.7 | 6.1s | $0 (free tier) |
 
 All 13 qwen failures are the same check ("no order preview shown") on vague requests such as "a dessert under 150" or "jain food, gluten free". Genie listed safe options or said the dish was not available, and no constraint was ever violated (0 violations in 35 intents). We count these as failures because the eval requires a preview for task-shaped requests.
 
@@ -104,7 +105,7 @@ the tool (fixed in code), an intent whose dish Pune does not sell, and a provide
 
 ## AI usage log
 
-- **Coding assistant:** Claude (Anthropic) was used to plan, write and test most of the code, and
+- **Coding assistant:** Claude (Anthropic) was used to plan, write and test some of the code, and
   to write the docs. Each phase was run locally, tested (`pytest`, `ruff`, `npm run build`),
   reviewed and merged through pull requests with CI.
 - **In the product:** Genie calls Groq (`qwen/qwen3.8-27b`) and Google Gemini on free tiers, with
